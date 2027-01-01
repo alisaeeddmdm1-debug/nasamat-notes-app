@@ -28,10 +28,23 @@ function select(s,id,k,n,on){const a=s.results[id][k];a.notes=a.notes.filter(v=>
 function reviewEmpty(s,id,k,on){const a=s.results[id][k];a.empty=on;if(on)a.notes=[];}
 function addCustom(s,value){const v=value.trim().replace(/\s+/g,' ');if(!v||v.length>160||/[\u0000-\u001f\u007f]/.test(v))throw Error('اكتب نوتة من 1 إلى 160 حرفًا.');const found=[...notes.map(n=>n.label),...s.custom].find(n=>normalize(n)===normalize(v));if(found)return found;if(s.custom.length>=500)throw Error('الحد الأقصى 500 نوتة مخصصة.');s.custom.push(v);return v;}
 const filled=(s,p)=>stages.filter(k=>s.results[p.id][k].empty||s.results[p.id][k].notes.length>0);
-const chosen=only=>only?[collections[only]]:Object.values(collections);
+// only: رقم منتج، أو مفتاح قسم، أو فارغ لكل الأقسام
+const chosen=only=>Object.entries(collections).map(([key,c])=>({name:c.name,products:c.products.filter(p=>!only||only===key||only===p.id)}));
 const recorded=(s,only)=>chosen(only).flatMap(c=>c.products).filter(p=>filled(s,p).length>0).length;
-// النص المرسل يحتوي فقط المنتجات والمراحل التي سجّلها المستخدم
-function report(s,only){const parts=chosen(only).map(c=>{const list=c.products.filter(p=>filled(s,p).length>0);if(!list.length)return '';return '\n'+c.name+'\n'+list.map((p,i)=>'\n'+(i+1)+'. '+p.name+'\n'+filled(s,p).map(k=>{const a=s.results[p.id][k];return labels[k]+': '+(a.empty?'لا توجد نوتات':a.notes.join('، '));}).join('\n')).join('\n');}).filter(Boolean);return parts.length?'نسمات الشرق | تسجيل النوتات العطرية\n'+parts.join('\n'):'';}
+// النص المرسل يحتوي فقط ما سجّله المستخدم، بتنسيق واتساب (*عريض*) ونوتة في كل سطر
+function report(s,only){
+const out=[];
+for(const c of chosen(only)){
+const list=c.products.filter(p=>filled(s,p).length>0);
+if(!list.length)continue;
+out.push('━━━━━━━━━━━━','*'+c.name+'*','━━━━━━━━━━━━','');
+list.forEach((p,i)=>{
+out.push('*'+(i+1)+') '+p.name+'*','');
+for(const k of filled(s,p)){const a=s.results[p.id][k];out.push('◆ *'+labels[k]+'*',...(a.empty?['• لا توجد نوتات']:a.notes.map(n=>'• '+n)),'');}
+});
+}
+return out.length?['*نسمات الشرق*','تسجيل النوتات العطرية','',...out].join('\n').trim():'';
+}
 
 function validate(raw){const fail=()=>{throw Error('ملف غير صالح أو غير متوافق. لم يتم تغيير بياناتك.');};if(!raw||raw.version!==1||!Array.isArray(raw.custom)||raw.custom.length>500||!raw.results||![perfumes.length,perfumes.length+musks.length,products.length].includes(Object.keys(raw.results).length))fail();const s=fresh();for(const n of raw.custom){if(typeof n!=='string'||!n.trim()||n.length>160||/[\u0000-\u001f\u007f]/.test(n)||s.custom.some(x=>normalize(x)===normalize(n))||notes.some(x=>normalize(x.label)===normalize(n)))fail();s.custom.push(n);}const allowed=new Set([...notes.map(n=>n.label),...s.custom]);const sourceProducts=products.slice(0,Object.keys(raw.results).length);for(const p of sourceProducts){const r=raw.results[p.id];if(!r||Object.keys(r).length!==3)fail();for(const k of stages){const a=r[k];if(!a||typeof a.empty!=='boolean'||!Array.isArray(a.notes)||a.notes.some(n=>!allowed.has(n))||new Set(a.notes).size!==a.notes.length||(a.empty&&a.notes.length))fail();s.results[p.id][k]={notes:[...a.notes],empty:a.empty};}}return s;}
 function whatsapp(text){const url='https://wa.me/?text='+encodeURIComponent(text);return url.length<=7500?url:null;}

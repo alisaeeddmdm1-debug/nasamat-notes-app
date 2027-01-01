@@ -4,7 +4,7 @@
 const C=window.NotesCore,KEY='nasamat-notes-v1',PLACE='nasamat-notes-place',$=id=>document.getElementById(id);
 let state=C.fresh(),index=0,storageBlocked=false,collection="perfumes";
 const active=()=>C.collections[collection].products;
-const scope=()=>$('scope').value==='all'?undefined:collection;
+const scope=()=>({all:undefined,current:collection,product:active()[index].id})[$('scope').value];
 const output=()=>C.report(state,scope()),count=()=>C.recorded(state,scope());
 const stageDone=(p,k)=>state.results[p.id][k].empty||state.results[p.id][k].notes.length>0;
 const isDone=p=>C.stages.every(k=>stageDone(p,k));
@@ -15,7 +15,7 @@ try{const raw=localStorage.getItem(KEY);if(raw)state=C.validate(JSON.parse(raw))
 catch(e){storageBlocked=true;storageError('تعذّر تحميل أو حفظ البيانات. نزّل نسخة JSON؛ الاستعادة لا تمسح النسخة القديمة تلقائيًا.');}
 function save(){if(storageBlocked){storageError('تعذّر الحفظ المحلي. بياناتك الحالية مؤقتة؛ نزّل نسخة JSON قبل الإغلاق.');return;}try{localStorage.setItem(KEY,JSON.stringify(state));$('storage-status').textContent='تم الحفظ محليًا الآن';$('storage-status').classList.remove('error');}catch(e){storageError('تعذّر الحفظ المحلي. بياناتك الحالية مؤقتة؛ نزّل نسخة JSON قبل الإغلاق.');}}
 function update(){const list=active(),count=C.completed(state,list);$('progress').textContent=count+' / '+list.length+' مكتمل';$('remaining').textContent=(list.length-count)+' متبقٍ';$('progress-bar').max=list.length;$('progress-bar').value=count;renderExport();renderTabs();renderStageNav();renderList();}
-function renderExport(){const n=count(),where=scope()?'«'+C.collections[collection].name+'»':'كل الأقسام';$('export-text').value=output();$('export-summary').textContent=n?'سيُرسل من '+where+': '+n+' من المنتجات المسجّلة.':'لم تسجّل أي نوتات في '+where+' بعد.';}
+function renderExport(){const n=count(),v=$('scope').value,where=v==='all'?'كل الأقسام':'«'+(v==='product'?active()[index].name:C.collections[collection].name)+'»';$('export-text').value=output();$('export-summary').textContent=n?'سيُرسل من '+where+': '+n+' من المنتجات المسجّلة.':'لم تسجّل أي نوتات في '+where+' بعد.';}
 function renderTabs(){const box=$('collections');if(!box.children.length)Object.entries(C.collections).forEach(([id,c])=>{const b=el('button');b.type='button';b.dataset.id=id;b.append(el('span',c.name),el('small'));b.onclick=()=>openCollection(id);box.append(b);});for(const b of box.children){const list=C.collections[b.dataset.id].products;b.setAttribute('aria-pressed',String(b.dataset.id===collection));b.querySelector('small').textContent=C.completed(state,list)+' من '+list.length;}}
 function renderStageNav(){const box=$('stage-nav'),p=active()[index];box.replaceChildren();C.stages.forEach(k=>{const a=state.results[p.id][k],b=el('button',C.labels[k].split(' | ')[0],stageDone(p,k)?'done':'');b.type='button';b.append(el('small',a.empty?'بلا نوتات':a.notes.length?a.notes.length+' محددة':'لم تُراجع'));b.onclick=()=>$('stages').querySelector('[data-stage="'+k+'"]').scrollIntoView();box.append(b);});}
 function remember(){try{localStorage.setItem(PLACE,JSON.stringify({collection,id:active()[index].id}));}catch(e){}}

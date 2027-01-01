@@ -69,6 +69,7 @@ fieldset>div:first-of-type{clear:both}
 .navigation{display:flex;justify-content:space-between;gap:8px;padding:8px 0 30px}
 .exports{border-top:2px solid var(--line);padding-top:22px}
 .exports>p{color:var(--muted);font-size:14px}
+#scope{max-width:360px;display:block;margin-bottom:12px}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .actions button,.file-button{font-size:14px}
 .file-button{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}

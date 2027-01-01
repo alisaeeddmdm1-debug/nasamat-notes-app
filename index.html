@@ -7,7 +7,7 @@
 <meta name="description" content="تطبيق محلي لتسجيل النوتات العطرية لمجموعات نسمات الشرق. بياناتك في متصفحك فقط.">
 <title>نسمات الشرق | تسجيل النوتات العطرية</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=3">
-<script src="./core.js?v=4" defer></script><script src="./app.js?v=4" defer></script>
+<script src="./core.js?v=5" defer></script><script src="./app.js?v=5" defer></script>
 </head>
 <body>
 <header><div class="brand">نسمات الشرق <span>NASAMAT AL SHARQ</span><span class="credit">تصميم: علي دمدم</span></div><div class="edition">تطبيق النوتات العطرية</div></header>
@@ -28,6 +28,7 @@
 <div id="stages"></div>
 <div class="navigation"><button id="prev" type="button">→ السابق</button><button id="next-open" class="primary" type="button">التالي غير المكتمل</button><button id="next" type="button">التالي ←</button></div>
 <section class="exports" aria-labelledby="export-heading"><p class="eyebrow">الحفظ والمشاركة</p><h2 id="export-heading">النتائج التي سجّلتها</h2><p id="export-summary"></p>
+<label class="field-label" for="scope">ماذا تريد أن ترسل؟</label><select id="scope"><option value="current">القسم المفتوح فقط</option><option value="all">كل الأقسام التي سجّلتها</option></select>
 <div class="actions"><button id="whatsapp" class="primary" type="button">فتح في واتساب</button><button id="copy" type="button">نسخ النتائج</button><button id="download-text" type="button">تنزيل TXT</button><button id="share-text" type="button">مشاركة ملف TXT</button><button id="backup" type="button">نسخة احتياطية JSON</button><label class="file-button" for="restore">استعادة JSON<input id="restore" type="file" accept=".json,application/json"></label></div>
 <p id="feedback" role="status" aria-live="polite"></p>
 <details id="text-details"><summary>عرض النص الكامل / نسخ يدوي</summary><label for="export-text">النتائج الجاهزة للمشاركة</label><textarea id="export-text" rows="10" readonly></textarea></details>

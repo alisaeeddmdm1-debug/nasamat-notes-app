@@ -18,8 +18,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 .brand span{display:block;font:11px Arial,sans-serif;letter-spacing:2px;color:var(--gold)}
 .brand span.credit{font-family:Tahoma,Arial,sans-serif;letter-spacing:0;margin-top:2px}
 .edition{font-size:13px;color:var(--muted)}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:1500px;margin:auto;padding:14px 4vw;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;max-width:1500px;margin:auto;padding:14px 4vw;border-bottom:1px solid var(--line)}
 .tabs button{line-height:1.45;font-size:14px}
+.tabs[hidden]{display:none}
+.tabs button:last-child:nth-child(odd){grid-column:auto}
+.sections{background:var(--accent-soft)}
+#main.nothing :is(#perfume-title,#product-image,.suggest-note:not(#todo-empty),.how,.stage-nav,.navigation){display:none}
 .tabs small{display:block;font-size:11px;opacity:.85}
 .workspace{display:grid;grid-template-columns:310px minmax(0,1fr);max-width:1500px;margin:auto}
 aside{padding:22px;border-left:1px solid var(--line)}
@@ -86,7 +90,7 @@ footer{font-size:12px;color:var(--muted);padding:30px 0 10px}
 @media(max-width:850px){.workspace{grid-template-columns:250px minmax(0,1fr)}aside{padding:20px 14px}.filters{grid-template-columns:1fr}}
 @media(max-width:650px){
 header{padding:12px 16px}.brand{font-size:20px}.edition{display:none}
-.tabs{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 16px}.tabs button{font-size:13px}
+.tabs{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 16px}#collections button:last-child{grid-column:1/-1}.tabs button{font-size:13px}
 .workspace{display:block}
 aside{border-left:0;border-bottom:1px solid var(--line);padding:14px 16px}
 progress{margin-bottom:10px}

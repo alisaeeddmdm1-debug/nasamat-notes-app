@@ -2,9 +2,16 @@
 (function(){
 'use strict';
 const C=window.NotesCore,KEY='nasamat-notes-v1',PLACE='nasamat-notes-place',$=id=>document.getElementById(id);
-let state=C.fresh(),index=0,storageBlocked=false,collection="perfumes";
-const active=()=>C.collections[collection].products;
-const scope=()=>({all:undefined,current:collection,product:active()[index].id})[$('scope').value];
+let state=C.fresh(),index=0,storageBlocked=false,collection="perfumes",section='perfumes',todo=[];
+const TODO='todo';
+const active=()=>collection===TODO?todo:C.collections[collection].products;
+const current=()=>active()[index];
+const pool=id=>C.collections[id].products.filter(p=>C.missing.includes(p.id));
+const left=id=>pool(id).filter(p=>!isDone(p));
+const sectionName=()=>C.collections[collection===TODO?section:collection].name;
+// قائمة المتبقي: يبقى المنتج المفتوح ظاهرًا حتى تنتقل عنه
+function openTodo(keep){todo=pool(section).filter(p=>!isDone(p)||p===keep);index=Math.max(0,todo.indexOf(keep));}
+const scope=()=>({all:undefined,current:collection===TODO?section:collection,product:current()?current().id:'none'})[$('scope').value];
 const output=()=>C.report(state,scope()),count=()=>C.recorded(state,scope());
 const stageDone=(p,k)=>state.results[p.id][k].empty||state.results[p.id][k].notes.length>0;
 const isDone=p=>C.stages.every(k=>stageDone(p,k));
@@ -15,19 +22,19 @@ function storageError(text){$('storage-status').textContent=text;$('storage-stat
 try{const raw=localStorage.getItem(KEY);if(raw)state=C.validate(JSON.parse(raw));else{localStorage.setItem(KEY,JSON.stringify(state));} $('storage-status').textContent='محفوظ محليًا في هذا المتصفح';}
 catch(e){storageBlocked=true;storageError('تعذّر تحميل أو حفظ البيانات. نزّل نسخة JSON؛ الاستعادة لا تمسح النسخة القديمة تلقائيًا.');}
 function save(){if(storageBlocked){storageError('تعذّر الحفظ المحلي. بياناتك الحالية مؤقتة؛ نزّل نسخة JSON قبل الإغلاق.');return;}try{localStorage.setItem(KEY,JSON.stringify(state));$('storage-status').textContent='تم الحفظ محليًا الآن';$('storage-status').classList.remove('error');}catch(e){storageError('تعذّر الحفظ المحلي. بياناتك الحالية مؤقتة؛ نزّل نسخة JSON قبل الإغلاق.');}}
-function update(){const list=active(),count=C.completed(state,list);$('progress').textContent=count+' / '+list.length+' مكتمل';$('remaining').textContent=(list.length-count)+' متبقٍ';$('progress-bar').max=list.length;$('progress-bar').value=count;renderExport();renderTabs();renderStageNav();renderList();}
-function renderExport(){const n=count(),v=$('scope').value,where=v==='all'?'كل الأقسام':'«'+(v==='product'?active()[index].name:C.collections[collection].name)+'»';$('export-text').value=output();$('export-summary').textContent=n?'سيُرسل من '+where+': '+n+' من المنتجات المسجّلة.':'لم تسجّل أي نوتات في '+where+' بعد.';}
-function renderTabs(){const box=$('collections');if(!box.children.length)Object.entries(C.collections).forEach(([id,c])=>{const b=el('button');b.type='button';b.dataset.id=id;b.append(el('span',c.name),el('small'));b.onclick=()=>openCollection(id);box.append(b);});for(const b of box.children){const list=C.collections[b.dataset.id].products;b.setAttribute('aria-pressed',String(b.dataset.id===collection));b.querySelector('small').textContent=C.completed(state,list)+' من '+list.length;}}
-function renderStageNav(){const box=$('stage-nav'),p=active()[index];box.replaceChildren();C.stages.forEach(k=>{const a=state.results[p.id][k],b=el('button',C.labels[k].split(' | ')[0],stageDone(p,k)?'done':'');b.type='button';b.append(el('small',a.empty?'بلا نوتات':a.notes.length?a.notes.length+' محددة':'لم تُراجع'));b.onclick=()=>$('stages').querySelector('[data-stage="'+k+'"]').scrollIntoView();box.append(b);});}
-function remember(){try{localStorage.setItem(PLACE,JSON.stringify({collection,id:active()[index].id}));}catch(e){}}
-function recall(){try{const v=JSON.parse(localStorage.getItem(PLACE));if(v&&Object.hasOwn(C.collections,v.collection)){collection=v.collection;index=Math.max(0,active().findIndex(p=>p.id===v.id));}}catch(e){}}
+function update(){const list=collection===TODO?pool(section):active(),count=C.completed(state,list);$('progress').textContent=count+' / '+list.length+' مكتمل';$('remaining').textContent=(list.length-count)+' متبقٍ';$('progress-bar').max=list.length;$('progress-bar').value=count;renderExport();renderTabs();renderSections();renderStageNav();renderList();}
+function renderExport(){const n=count(),v=$('scope').value,where=v==='all'?'كل الأقسام':'«'+(v==='product'&&current()?current().name:sectionName())+'»';$('export-text').value=output();$('export-summary').textContent=n?'سيُرسل من '+where+': '+n+' من المنتجات المسجّلة.':'لم تسجّل أي نوتات في '+where+' بعد.';}
+function renderTabs(){const box=$('collections');if(!box.children.length)[...Object.keys(C.collections),TODO].forEach(id=>{const b=el('button');b.type='button';b.dataset.id=id;b.append(el('span',id===TODO?'المتبقي بلا نوتات':C.collections[id].name),el('small'));b.onclick=()=>openCollection(id);box.append(b);});for(const b of box.children){const id=b.dataset.id;b.setAttribute('aria-pressed',String(id===collection));b.querySelector('small').textContent=id===TODO?Object.keys(C.collections).reduce((n,k)=>n+left(k).length,0)+' منتجًا':C.completed(state,C.collections[id].products)+' من '+C.collections[id].products.length;}}
+function renderSections(){const box=$('todo-sections');box.hidden=collection!==TODO;box.replaceChildren();if(box.hidden)return;Object.entries(C.collections).forEach(([id,c])=>{const n=left(id).length,b=el('button');b.type='button';b.setAttribute('aria-pressed',String(id===section));b.append(el('span',c.name),el('small',n?'متبقي '+n:'✓ لا متبقي'));b.onclick=()=>{section=id;openCollection(TODO);};box.append(b);});}
+function renderStageNav(){const box=$('stage-nav'),p=current();box.replaceChildren();if(!p)return;C.stages.forEach(k=>{const a=state.results[p.id][k],b=el('button',C.labels[k].split(' | ')[0],stageDone(p,k)?'done':'');b.type='button';b.append(el('small',a.empty?'بلا نوتات':a.notes.length?a.notes.length+' محددة':'لم تُراجع'));b.onclick=()=>$('stages').querySelector('[data-stage="'+k+'"]').scrollIntoView();box.append(b);});}
+function remember(){try{localStorage.setItem(PLACE,JSON.stringify({collection,section,id:current()&&current().id}));}catch(e){}}
+function recall(){try{const v=JSON.parse(localStorage.getItem(PLACE));if(!v)return;if(Object.hasOwn(C.collections,v.section))section=v.section;if(v.collection===TODO){collection=TODO;openTodo(pool(section).find(p=>p.id===v.id));}else if(Object.hasOwn(C.collections,v.collection)){collection=v.collection;index=Math.max(0,active().findIndex(p=>p.id===v.id));}}catch(e){}}
 function showList(open){$('list-panel').classList.toggle('open',open);$('list-toggle').setAttribute('aria-expanded',String(open));$('list-toggle').textContent=open?'إخفاء قائمة المنتجات':'عرض قائمة المنتجات';}
-function openCollection(id){collection=id;index=0;$('perfume-search').value='';remember();renderStages();update();}
+function openCollection(id){collection=id;index=0;if(id===TODO)openTodo();$('perfume-search').value='';remember();renderStages();update();}
 function nextOpen(){const list=active();for(let step=1;step<list.length;step++){const i=(index+step)%list.length;if(!isDone(list[i])){navigate(i);return;}}feedback('لا يوجد منتج آخر غير مكتمل في هذا القسم.');$('feedback').scrollIntoView({block:'center'});}
-
 function renderList(){const query=C.normalize($('perfume-search').value),list=$('perfume-list');list.replaceChildren();active().forEach((p,i)=>{if(!C.normalize(p.name).includes(query))return;const button=el('button');button.type='button';button.setAttribute('aria-current',String(i===index));const n=el('span',String(i+1).padStart(2,'0'),'list-number'),name=el('span',p.name);const done=C.stages.filter(k=>state.results[p.id][k].empty||state.results[p.id][k].notes.length).length;name.append(el('small',done===3?'✓ مكتمل':done+' / 3 مراحل',done===3?'list-status done':'list-status'));button.append(n,image(p,'thumb')||el('span'),name);button.onclick=()=>navigate(i);list.append(button);});$('list-empty').hidden=list.children.length>0;}
-function navigate(i){index=i;remember();showList(false);renderStages();update();$('perfume-title').focus({preventScroll:true});$('main').scrollIntoView();}
-function renderStages(){const list=active(),p=list[index];$('perfume-title').textContent=p.name;$('product-image').replaceChildren(...[image(p,'product-photo')].filter(Boolean));$('collection-title').textContent=C.collections[collection].name+' / سجل المنتج';$('position').textContent='المنتج '+(index+1)+' من '+list.length;$('prev').disabled=index===0;$('next').disabled=index===list.length-1;$('stages').replaceChildren();C.stages.forEach((key,i)=>buildStage(p,key,i));}
+function navigate(i){index=i;if(collection===TODO)openTodo(active()[i]);remember();showList(false);renderStages();update();$('perfume-title').focus({preventScroll:true});$('main').scrollIntoView();}
+function renderStages(){const list=active(),p=list[index];$('main').classList.toggle('nothing',!p);$('todo-empty').hidden=!!p;if(!p){$('stages').replaceChildren();$('product-image').replaceChildren();$('position').textContent='';$('collection-title').textContent=sectionName();return;}$('perfume-title').textContent=p.name;$('product-image').replaceChildren(...[image(p,'product-photo')].filter(Boolean));$('collection-title').textContent=(collection===TODO?'المتبقي بلا نوتات / ':'')+sectionName()+' / سجل المنتج';$('position').textContent='المنتج '+(index+1)+' من '+list.length;$('prev').disabled=index===0;$('next').disabled=index===list.length-1;$('stages').replaceChildren();C.stages.forEach((key,i)=>buildStage(p,key,i));}
 function buildStage(p,key,i){
 const field=el('fieldset');field.dataset.stage=key;
 const legend=el('legend',C.labels[key]),status=el('span');legend.append(status);field.append(legend);

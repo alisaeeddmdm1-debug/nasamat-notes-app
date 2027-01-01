@@ -6,12 +6,13 @@
 <meta name="theme-color" content="#f2eee6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1e1d1a" media="(prefers-color-scheme: dark)">
 <meta name="description" content="تطبيق محلي لتسجيل النوتات العطرية لمجموعات نسمات الشرق. بياناتك في متصفحك فقط.">
 <title>نسمات الشرق | تسجيل النوتات العطرية</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=7">
-<script src="./images.js?v=7" defer></script><script src="./core.js?v=7" defer></script><script src="./app.js?v=7" defer></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=8">
+<script src="./images.js?v=8" defer></script><script src="./core.js?v=8" defer></script><script src="./app.js?v=8" defer></script>
 </head>
 <body>
 <header><div class="brand">نسمات الشرق <span>NASAMAT AL SHARQ</span><span class="credit">تصميم: علي دمدم</span></div><div class="edition">تطبيق النوتات العطرية</div></header>
 <div id="collections" class="tabs" role="group" aria-label="أقسام المنتجات"></div>
+<div id="todo-sections" class="tabs sections" role="group" aria-label="أقسام المتجر للمنتجات المتبقية" hidden></div>
 <div class="workspace">
 <aside aria-label="قائمة المنتجات">
 <div class="progress-line"><strong id="progress"></strong><span id="remaining"></span></div><progress id="progress-bar" value="0" max="20" aria-label="المنتجات المكتملة"></progress>
@@ -25,6 +26,7 @@
 <p class="eyebrow" id="collection-title"></p><h2 id="perfume-title" tabindex="-1"></h2>
 <div id="product-image"></div>
 <p class="suggest-note">ما تختاره هنا <strong>اقتراح منك فقط</strong>، وليس التركيبة الرسمية للمنتج.</p>
+<p id="todo-empty" class="suggest-note" hidden>لا توجد منتجات متبقية بلا نوتات في هذا القسم. اختر قسمًا آخر من الأعلى.</p>
 <details class="how"><summary>طريقة التسجيل</summary><p>اختر النوتات المعروفة لكل مرحلة. لا توجد اختيارات افتراضية، ولا نستنتج المكونات من اسم المنتج.</p><p>يكتمل المنتج عند مراجعة المراحل الثلاث: اختيار نوتة واحدة على الأقل، أو تأكيد «لا توجد نوتات لهذه المرحلة».</p></details>
 <div id="stage-nav" class="stage-nav" role="group" aria-label="الانتقال بين المراحل"></div>
 <div id="stages"></div>
@@ -36,7 +38,7 @@
 <details id="text-details"><summary>عرض النص الكامل / نسخ يدوي</summary><label for="export-text">النتائج الجاهزة للمشاركة</label><textarea id="export-text" rows="10" readonly></textarea></details>
 <p class="privacy">بياناتك محفوظة في هذا المتصفح فقط، على هذا الجهاز وهذا الرابط؛ لا تُرسل إلى خادم ولا تتزامن بين الأجهزة. قد تُحذف عند مسح بيانات المتصفح أو إغلاق التصفح الخاص، وقد يُمنع الحفظ فيه. احتفظ بنسخة JSON منتظمة. فتح واتساب يعرض مسودة فقط ولا يرسل رسالة تلقائيًا.</p>
 </section>
-<footer>نسمات الشرق · تطبيق مستقل لتوثيق النوتات · الإصدار 4</footer>
+<footer>نسمات الشرق · تطبيق مستقل لتوثيق النوتات · الإصدار 5</footer>
 </main></div>
 <noscript>فعّل JavaScript لاستخدام تطبيق النوتات. لا تُرسل بياناتك إلى خادم.</noscript>
 </body></html>

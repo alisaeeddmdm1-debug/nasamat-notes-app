@@ -7,6 +7,8 @@ const homesprays=[{"id":209905809,"name":"معطر جو | Berrie"},{"id":4883347
 // النسخ المحفوظة القديمة قد لا تحتوي المنتجات الأحدث
 const products=[...perfumes,...musks,...bodyhair,...homesprays];
 const collections={perfumes:{name:"مجموعة عطور نسمات الشرق",products:perfumes},musks:{name:"مجموعة مسك نسمات",products:musks},bodyhair:{name:"معطرات الجسم والشعر",products:bodyhair},home:{name:"معطرات الجو والمفارش",products:homesprays}};
+// منتجات لا تذكر صفحتها في المتجر أي نوتات (فُحصت في 2027-01-01)
+const missing=[361905150,1099532634,1903008520,2477741,547532685,722616962,1496654721,1808207694,2036360989,1142979300,180428522,1127511772,1720086475,209905809,488334764,808567793,1120120510,923579585,758068099];
 const groups={
 'حمضيات | Citrus':'برغموت|Bergamot;ليمون|Lemon;ليمون أخضر|Lime;برتقال|Orange;برتقال مر|Bitter orange;برتقال أحمر|Blood orange;يوسفي|Mandarin;كلمنتينا|Clementine;جريب فروت|Grapefruit;يوزو|Yuzu;سترون|Citron;كومكوات|Kumquat;بوميلو|Pomelo;بيتيغرين|Petitgrain;قشر الليمون|Lemon peel',
 'أزهار | Floral':'ورد|Rose;ورد طائفي|Taif rose;ورد دمشقي|Damask rose;ياسمين|Jasmine;ياسمين سامباك|Jasmine sambac;زهر البرتقال|Orange blossom;نيرولي|Neroli;مسك الروم|Tuberose;يلانغ يلانغ|Ylang ylang;سوسن|Iris;بنفسج|Violet;زنبق الوادي|Lily of the valley;فاوانيا|Peony;ماغنوليا|Magnolia;فريزيا|Freesia;جاردينيا|Gardenia;زنبق|Lily;لوتس|Lotus;أوسمانثوس|Osmanthus;ميموزا|Mimosa;قرنفل زهري|Carnation;هيليوتروب|Heliotrope;نرجس|Narcissus;صفير|Hyacinth;ليلك|Lilac;زهرة الكرز|Cherry blossom;فرانجيباني|Frangipani;بلوميريا|Plumeria;شامباكا|Champaca;عسلية|Honeysuckle',
@@ -48,6 +50,6 @@ return out.length?['*نسمات الشرق*','*اقتراح نوتات عطري�
 
 function validate(raw){const fail=()=>{throw Error('ملف غير صالح أو غير متوافق. لم يتم تغيير بياناتك.');};if(!raw||raw.version!==1||!Array.isArray(raw.custom)||raw.custom.length>500||!raw.results||Object.keys(raw.results).length<20)fail();const s=fresh();for(const n of raw.custom){if(typeof n!=='string'||!n.trim()||n.length>160||/[\u0000-\u001f\u007f]/.test(n)||s.custom.some(x=>normalize(x)===normalize(n))||notes.some(x=>normalize(x.label)===normalize(n)))fail();s.custom.push(n);}const allowed=new Set([...notes.map(n=>n.label),...s.custom]);const sourceProducts=products.filter(p=>Object.hasOwn(raw.results,p.id));if(sourceProducts.length!==Object.keys(raw.results).length)fail();for(const p of sourceProducts){const r=raw.results[p.id];if(!r||Object.keys(r).length!==3)fail();for(const k of stages){const a=r[k];if(!a||typeof a.empty!=='boolean'||!Array.isArray(a.notes)||a.notes.some(n=>!allowed.has(n))||new Set(a.notes).size!==a.notes.length||(a.empty&&a.notes.length))fail();s.results[p.id][k]={notes:[...a.notes],empty:a.empty};}}return s;}
 function whatsapp(text){const url='https://wa.me/?text='+encodeURIComponent(text);return url.length<=7500?url:null;}
-const api={products,collections,notes,stages,labels,normalize,fresh,completed,recorded,select,reviewEmpty,addCustom,report,validate,whatsapp};
+const api={products,collections,missing,notes,stages,labels,normalize,fresh,completed,recorded,select,reviewEmpty,addCustom,report,validate,whatsapp};
 if(typeof module!=='undefined')module.exports=api;else root.NotesCore=api;
 })(typeof window!=='undefined'?window:globalThis);

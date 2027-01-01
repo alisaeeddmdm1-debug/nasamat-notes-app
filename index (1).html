@@ -2,27 +2,32 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f2e9"><meta name="description" content="تطبيق محلي لتسجيل النوتات العطرية لمجموعات نسمات الشرق. بياناتك في متصفحك فقط.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2eee6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1e1d1a" media="(prefers-color-scheme: dark)">
+<meta name="description" content="تطبيق محلي لتسجيل النوتات العطرية لمجموعات نسمات الشرق. بياناتك في متصفحك فقط.">
 <title>نسمات الشرق | تسجيل النوتات العطرية</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
-<script src="./core.js?v=2" defer></script><script src="./app.js?v=2" defer></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=3">
+<script src="./core.js?v=4" defer></script><script src="./app.js?v=4" defer></script>
 </head>
 <body>
-<header><div class="brand">نسمات الشرق <span>NASAMAT AL SHARQ</span><span style="font:12px/1.5 Tahoma,Arial,sans-serif;letter-spacing:0;margin-top:6px" dir="rtl">تصميم: علي دمدم</span></div><div class="edition">تطبيق النوتات العطرية</div></header>
+<header><div class="brand">نسمات الشرق <span>NASAMAT AL SHARQ</span><span class="credit">تصميم: علي دمدم</span></div><div class="edition">تطبيق النوتات العطرية</div></header>
+<div id="collections" class="tabs" role="group" aria-label="أقسام المنتجات"></div>
 <div class="workspace">
-<aside aria-label="قائمة العطور"><div class="aside-heading"><h1>تسجيل النوتات<br>العطرية</h1><p>عطرًا بعد عطر، وثّق كل مرحلة.</p></div>
-<label class="field-label" for="collection">اختر المجموعة</label><select id="collection"><option value="perfumes">مجموعة عطور نسمات الشرق (20)</option><option value="musks">مجموعة مسك نسمات (12)</option></select>
-<div class="progress-line"><strong id="progress">0 / 20 مكتمل</strong><span id="remaining">20 متبقٍ</span></div><progress id="progress-bar" value="0" max="20" aria-label="العطور المكتملة"></progress>
-<label class="field-label" for="perfume-search">ابحث عن عطر</label><input id="perfume-search" type="search" placeholder="اسم العطر بالعربية أو الإنجليزية" autocomplete="off">
-<nav id="perfume-list" aria-label="عطور المجموعة المختارة"></nav><p id="list-empty" hidden>لا توجد عطور مطابقة.</p>
+<aside aria-label="قائمة المنتجات">
+<div class="progress-line"><strong id="progress"></strong><span id="remaining"></span></div><progress id="progress-bar" value="0" max="20" aria-label="المنتجات المكتملة"></progress>
+<button id="list-toggle" type="button" aria-expanded="false" aria-controls="list-panel">عرض قائمة المنتجات</button>
+<div id="list-panel">
+<label class="field-label" for="perfume-search">ابحث عن منتج</label><input id="perfume-search" type="search" placeholder="الاسم بالعربية أو الإنجليزية" autocomplete="off">
+<nav id="perfume-list" aria-label="منتجات القسم المختار"></nav><p id="list-empty" hidden>لا توجد منتجات مطابقة.</p>
+</div>
 </aside>
 <main id="main"><div class="save-strip"><span id="position"></span><span id="storage-status" role="status"></span></div>
-<p class="eyebrow" id="collection-title">المجموعة / سجل العطر</p><h2 id="perfume-title" tabindex="-1"></h2>
-<p class="intro">اختر النوتات المعروفة لكل مرحلة. لا توجد اختيارات افتراضية، ولا نستنتج مكونات العطر من اسمه.</p>
-<p class="hint">يكتمل العطر عند مراجعة المراحل الثلاث: اختيار نوتة واحدة على الأقل، أو تأكيد «لا توجد نوتات لهذه المرحلة». يمكنك التعديل في أي وقت.</p>
+<p class="eyebrow" id="collection-title"></p><h2 id="perfume-title" tabindex="-1"></h2>
+<details class="how"><summary>طريقة التسجيل</summary><p>اختر النوتات المعروفة لكل مرحلة. لا توجد اختيارات افتراضية، ولا نستنتج المكونات من اسم المنتج.</p><p>يكتمل المنتج عند مراجعة المراحل الثلاث: اختيار نوتة واحدة على الأقل، أو تأكيد «لا توجد نوتات لهذه المرحلة».</p></details>
+<div id="stage-nav" class="stage-nav" role="group" aria-label="الانتقال بين المراحل"></div>
 <div id="stages"></div>
-<div class="navigation"><button id="prev" type="button">→ العطر السابق</button><button id="next" type="button">العطر التالي ←</button></div>
-<section class="exports" aria-labelledby="export-heading"><p class="eyebrow">الحفظ والمشاركة</p><h2 id="export-heading">نتائج المجموعتين كاملة</h2><p>تتضمن النتائج جميع المنتجات الـ32، مرتبة حسب المجموعة، حتى المراحل غير المكتملة.</p>
+<div class="navigation"><button id="prev" type="button">→ السابق</button><button id="next-open" class="primary" type="button">التالي غير المكتمل</button><button id="next" type="button">التالي ←</button></div>
+<section class="exports" aria-labelledby="export-heading"><p class="eyebrow">الحفظ والمشاركة</p><h2 id="export-heading">النتائج التي سجّلتها</h2><p id="export-summary"></p>
 <div class="actions"><button id="whatsapp" class="primary" type="button">فتح في واتساب</button><button id="copy" type="button">نسخ النتائج</button><button id="download-text" type="button">تنزيل TXT</button><button id="share-text" type="button">مشاركة ملف TXT</button><button id="backup" type="button">نسخة احتياطية JSON</button><label class="file-button" for="restore">استعادة JSON<input id="restore" type="file" accept=".json,application/json"></label></div>
 <p id="feedback" role="status" aria-live="polite"></p>
 <details id="text-details"><summary>عرض النص الكامل / نسخ يدوي</summary><label for="export-text">النتائج الجاهزة للمشاركة</label><textarea id="export-text" rows="10" readonly></textarea></details>
